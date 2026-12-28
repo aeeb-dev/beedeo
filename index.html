@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Beedeo — Editor de video por capas para Windows</title>
+  <link rel="icon" href="assets/logo.png" type="image/png" />
+  <style>
+    :root {
+      --bg: #141416;
+      --surface: #1e1e21;
+      --surface-2: #27272b;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --accent: #ff6a00;
+      --accent-soft: rgba(255, 106, 0, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 72px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 20, 22, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+    .brand img { width: 30px; height: 30px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #ff7a1f; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .hero { text-align: center; padding: 72px 0 40px; }
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #ff9447;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .hero h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 18px; }
+    .hero p { max-width: 680px; margin: 0 auto 30px; color: var(--muted); font-size: 1.15rem; }
+    .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 48px; }
+    .hero-img {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    section { padding: 72px 0; }
+    .section-title { text-align: center; margin-bottom: 44px; }
+    .section-title h2 { font-size: 2rem; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .section-title p { color: var(--muted); max-width: 620px; margin: 0 auto; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+    }
+    .card h3 { font-size: 1.12rem; margin-bottom: 10px; color: var(--text); }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+    .stat { font-size: 2.1rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items: center; }
+    .split img { width: 100%; border-radius: 14px; border: 1px solid var(--border); }
+    .split ul { list-style: none; margin-top: 16px; display: grid; gap: 10px; }
+    .split li { color: var(--muted); padding-left: 20px; position: relative; }
+    .split li::before { content: "•"; color: var(--accent); font-weight: 700; position: absolute; left: 0; }
+    .split li strong { color: var(--text); }
+
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    th { background: var(--surface-2); font-weight: 600; }
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+
+    .cta {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(255,106,0,0.14), rgba(30,30,33,0.9));
+      border: 1px solid rgba(255,106,0,0.28);
+      border-radius: 20px;
+      padding: 56px 24px;
+    }
+    .cta h2 { font-size: 2rem; margin-bottom: 12px; }
+    .cta p { color: var(--muted); max-width: 560px; margin: 0 auto 26px; }
+
+    /* Footer flotante: solo texto */
+    .floating-footer {
+      position: fixed;
+      bottom: 14px;
+      right: 22px;
+      z-index: 50;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(244, 244, 246, 0.72);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="assets/logo.png" alt="Beedeo" />
+        <span>Beedeo</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#funciones">Funciones</a>
+        <a href="#color">Color y efectos</a>
+        <a href="#audio">Audio y voz</a>
+        <a href="#exportar">Formatos</a>
+        <a class="btn btn-primary" href="https://github.com/aeeb-dev/beedeo/releases">Descargar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Para Windows · Versión <!--VERSION:START-->v1.0.4-alpha<!--VERSION:END--></span>
+      <h1>Edición de video por capas,<br />rápida y profesional.</h1>
+      <p>Crea videos para YouTube, Reels, TikTok o presentaciones con total control visual y de sonido. Sin curvas de aprendizaje interminables ni instalaciones pesadas.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/aeeb-dev/beedeo/releases">Descargar el instalador</a>
+        <a class="btn btn-secondary" href="#funciones">Explorar capacidades</a>
+      </div>
+      <img class="hero-img" src="assets/beedeo-editor.png" alt="Interfaz de edición multicapa de Beedeo" />
+    </section>
+
+    <section id="funciones">
+      <div class="grid-3">
+        <div class="card">
+          <div class="stat">55</div>
+          <h3>Efectos visuales</h3>
+          <p>Colecciones listas para usar: Cine, Vintage, Blanco y negro, Redes, Ambiente y Efectos especiales.</p>
+        </div>
+        <div class="card">
+          <div class="stat">63</div>
+          <h3>Transiciones fluidas</h3>
+          <p>Disolvencias, zooms, giros, barridos, glitch, destellos y formas geométricas con control de velocidad y sentido.</p>
+        </div>
+        <div class="card">
+          <div class="stat">33</div>
+          <h3>Estilos de títulos animados</h3>
+          <p>Rótulos, títulos modernos, neón, retro y elegantes con catálogo completo de Google Fonts descargables.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="color">
+      <div class="split">
+        <div>
+          <h2>Color cinematográfico en segundos</h2>
+          <p>Dale una identidad visual única a cada clip sin complicaciones.</p>
+          <ul>
+            <li><strong>Corrección de luz y color:</strong> ajusta exposición, contraste, saturación y más en tiempo real.</li>
+            <li><strong>Filtros .cube:</strong> importa tus propios looks profesionales.</li>
+            <li><strong>Chroma Key:</strong> elimina fondos verdes o de color con un clic.</li>
+            <li><strong>Capas de ajuste:</strong> afecta una sola pista o todo el video arrastrando una capa.</li>
+          </ul>
+        </div>
+        <img src="assets/beedeo-color.png" alt="Gradación de color y efectos cinematográficos" />
+      </div>
+    </section>
+
+    <section id="audio">
+      <div class="split">
+        <img src="assets/beedeo-audio.png" alt="Audio, locución y subtítulos automáticos" />
+        <div>
+          <h2>Audio de estudio y subtítulos automáticos</h2>
+          <p>Tu voz suena clara, tu música se adapta sola y tus subtítulos se generan en tu propio computador.</p>
+          <ul>
+            <li><strong>Locución integrada:</strong> graba tu voz mientras corre el video con mejora automática de estudio.</li>
+            <li><strong>Música inteligente (♪):</strong> baja el volumen de fondo automáticamente cuando alguien habla.</li>
+            <li><strong>Efectos de audio por clip:</strong> reducción de ruido, ecualizador, compresor, puerta, filtros, tono y reverb.</li>
+            <li><strong>Subtítulos automáticos e importación .srt:</strong> edítalos, cámbiales el estilo y muévelos libremente en pantalla.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="exportar">
+      <div class="section-title">
+        <h2>Listo para cualquier pantalla</h2>
+        <p>Elige el formato de tu proyecto y exporta en MP4 (H.264), MOV (H.264) o WebM (VP9) hasta 4K.</p>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Formato</th><th>Resolución</th><th>Ideal para</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>16:9 horizontal</strong></td><td>1920 × 1080</td><td>YouTube, presentaciones y web</td></tr>
+          <tr><td><strong>9:16 vertical</strong></td><td>1080 × 1920</td><td>Reels, TikTok y Shorts</td></tr>
+          <tr><td><strong>1:1 cuadrado</strong></td><td>1080 × 1080</td><td>Publicaciones de feed</td></tr>
+          <tr><td><strong>4:5 retrato</strong></td><td>1080 × 1350</td><td>Instagram y anuncios</td></tr>
+          <tr><td><strong>4K Ultra HD</strong></td><td>3840 × 2160</td><td>Máxima definición</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <div class="cta">
+        <h2>Empieza a editar con Beedeo hoy</h2>
+        <p>Descarga el instalador, sigue sus pasos y comienza a dar forma a tus ideas.</p>
+        <a class="btn btn-primary" href="https://github.com/aeeb-dev/beedeo/releases">Descargar el instalador</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="floating-footer"><!--FOOTER:START-->AEEB-DEV · v1.0.4-alpha<!--FOOTER:END--></div>
+</body>
+</html>
